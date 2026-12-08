@@ -4,6 +4,7 @@ const path = require('path');
 
 const BASE = `base.scss`;
 const MAPPINGS = `mappings.scss`;
+const GOOGLE_THEME_BASES = [`googledark-base`, `googlelight-base`];
 const HIDE_DIALER_SIDEBAR_CSS = `gv-call-sidebar { display: none }`;
 
 module.exports = class Injector {
@@ -61,6 +62,13 @@ function joinImports(app, file) {
     const mappings = fs.readFileSync(path.join(app.getAppPath(), 'src', 'themes', MAPPINGS), 'utf-8');
     let contents = file.replace("@use 'base';", base);
     contents = contents.replace("@use 'mappings';", mappings);
+    // Themes built on Google's own Material 3 dark or light theme.
+    for (const name of GOOGLE_THEME_BASES) {
+        if (contents.includes(`@use '${name}';`)) {
+            const partial = fs.readFileSync(path.join(app.getAppPath(), 'src', 'themes', `${name}.scss`), 'utf-8');
+            contents = contents.replace(`@use '${name}';`, partial);
+        }
+    }
 
     return contents;
 }

@@ -8,6 +8,15 @@ If all you want to do is create a theme that looks like one of the existing them
 5. Then go into `src/pages/customize.html` and add a new option tag like so `<option value="THEME FILE NAME WITHOUT .scss">THEME NAME</option>`
 6. Run `npm run start` to start the app and test your theme
 
+## Themes built on Google's own Material theme
+Google Dark, Dracula, Solar, DarkPlus, Minty and Cerulean don't use `base.scss` or `mappings.scss`. Google Voice ships its own light and dark Material 3 themes, and these themes switch on the right one and re-colour it, which holds up much better when Google changes the page. To make one:
+1. Copy a theme of the same kind: `googledark.scss` or `dracula.scss` for dark, `minty.scss` for light.
+2. Change the `--theme-*` colours in its `:root` block. Keep text readable: aim for a contrast of 4.5:1 or better against the backgrounds it sits on.
+3. Keep its `@use 'googledark-base';` or `@use 'googlelight-base';` line: `cssInjector.js` pastes in that file there. The dark and light base files are independent of each other.
+4. Add an `<option>` to `src/pages/customize.html` as above.
+
+Don't write `!important` in any theme: the injector adds it to every declaration, and a doubled `!important !important` makes the browser drop the declaration.
+
  ## Building a custom theme
  If you really hate yourself and you want to build a custom theme or theme some specific part of the application a different way then you certainly can do that. I tried to break down the page into somewhat logical pieces and allow you to style those specific pieces. There are 5 main components that you can style, and there are base styles applied to these components in the `base.scss` file. This file does basic things like set background / foreground colors. 
  Fair warning, since I was attemping to simiplify it greatly, some of the generated selectors can be very complex and match many things that might not be intended. If you are having trouble please reach out to me on discord.
@@ -84,3 +93,18 @@ can look at the `src/themes/mappings.scss` file. For example %conversation-link 
 
 If you need to target a component specifically for your theme then you can always include a one-off css selector in your theme, its going to work fine but I would recommend talking to me and trying to understand my thought process when creating these components
 and perhaps it makes sense to pull out another component by itself.
+
+## Testing themes with screenshots
+`scripts/theme-screenshots.mjs` takes screenshots of every theme on every page, so you can check a theme change across the whole app in one go. It drives the running app through the Node inspector: themes are applied exactly as the Settings window applies them (so the last theme it applies is also saved as your theme), pages are changed through Google Voice's own navigation from inside the page, and screenshots come from Electron's `capturePage()`. It never touches your mouse or keyboard, so the window can stay in the background.
+
+You need Node 22 or newer (for its built-in `fetch` and `WebSocket`).
+
+1. Start the app with the inspector turned on, and sign in:
+   `npm run start:inspect`
+2. In a second terminal, screenshot every theme from the Settings picker on Calls, Messages, Voicemail and Settings:
+   `npm run theme-screenshots -- matrix`
+3. The screenshots land in `theme-screenshots/` as `<theme>-<page>.png`.
+
+You can narrow it down, for example `npm run theme-screenshots -- matrix dracula,minty messages,settings`, or use the single steps: `theme <name>`, `nav <page>`, `open` (first thread in the list), `shot <name>` and `eval <javascript>` (runs in the Google Voice page, handy for checking selectors). The injector reads theme files from disk each time, so you can edit a `.scss` file and re-run without restarting the app. Run `npm run theme-screenshots -- --help` for all options (port, output folder, width, wait time).
+
+The screenshots show your real Google Voice account. `theme-screenshots/` is in `.gitignore`; check them before you share any.

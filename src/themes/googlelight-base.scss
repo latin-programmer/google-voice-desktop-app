@@ -1,0 +1,247 @@
+/*
+ * Base for the light themes (Minty, Cerulean).
+ * Not a theme by itself: a theme sets the --theme-* palette on :root and then
+ * pulls this in with its @use line.
+ *
+ * Uses Google Voice's own light Material 3 theme and re-tints it with the
+ * theme's palette, with the same layout touches as the dark themes. Google's
+ * light theme needs none of the dark-mode fixes. Dark themes use
+ * googledark-base.scss; the two files are independent.
+ *
+ * Prefer stable hooks (element names, ARIA roles, Google's --mat-sys-*
+ * custom properties) over generated class names. Do not write !important:
+ * cssInjector.js appends it to every declaration, and a doubled flag makes
+ * the browser drop the declaration.
+ */
+
+:root {
+  color-scheme: light;
+}
+
+/* Google's Material 3 tokens, re-tinted with the palette above.
+   "html .gv-root" outranks Google's own ".gv-root" declaration. */
+html .gv-root {
+  --mat-sys-background: var(--theme-bg);
+  --mat-sys-surface: var(--theme-bg);
+  --mat-sys-surface-dim: var(--theme-bg);
+  --mat-sys-surface-container-lowest: var(--theme-bg-lowest);
+  --mat-sys-surface-container-low: var(--theme-bg);
+  --mat-sys-surface-container: var(--theme-bg-raised);
+  --mat-sys-surface-container-high: var(--theme-bg-high);
+  --mat-sys-surface-container-highest: var(--theme-bg-highest);
+  --mat-sys-surface-bright: var(--theme-bg-bright);
+  --mat-sys-surface-variant: var(--theme-bg-highest);
+  --mat-sys-on-background: var(--theme-text);
+  --mat-sys-on-surface: var(--theme-text);
+  --mat-sys-on-surface-variant: var(--theme-text-muted);
+  --mat-sys-outline: var(--theme-border);
+  --mat-sys-outline-variant: var(--theme-border-subtle);
+  --mat-sys-primary: var(--theme-accent);
+  --mat-sys-on-primary: var(--theme-on-accent);
+  --mat-sys-primary-container: var(--theme-accent-container);
+  --mat-sys-on-primary-container: var(--theme-text);
+  --mat-sys-secondary: var(--theme-accent);
+  --mat-sys-on-secondary: var(--theme-on-accent);
+  --mat-sys-secondary-container: var(--theme-accent-container);
+  --mat-sys-on-secondary-container: var(--theme-text);
+  --mat-sys-inverse-surface: var(--theme-bg-high);
+  --mat-sys-inverse-on-surface: var(--theme-text);
+  --mat-sys-inverse-primary: var(--theme-accent);
+  --mat-sys-link: var(--theme-link);
+  --mat-sys-link-hover: var(--theme-link-hover);
+  --mat-sys-link-visited: var(--theme-link-visited);
+  --mat-sys-error: var(--theme-danger);
+}
+
+/* Conversation: sent bubbles, filled with the theme's --theme-bubble-sent
+   colour and --theme-bubble-sent-text, with a thin border. */
+html .gv-root gv-message-item .message-row.outgoing .bubble {
+  background-color: var(--theme-bubble-sent);
+  color: var(--theme-bubble-sent-text);
+  box-shadow: inset 0 0 0 1px var(--theme-border-subtle);
+}
+
+/* Links in sent bubbles: --theme-link-on-accent, underlined,
+   so they stand out from the bubble text. Google's navy link colour wins
+   without. */
+html .gv-root gv-message-item .message-row.outgoing .bubble a {
+  color: var(--theme-link-on-accent);
+  text-decoration: underline;
+}
+
+html .gv-root gv-message-item .message-row.outgoing .bubble a:hover {
+  color: var(--theme-link-on-accent-hover);
+}
+/* Availability menu ("Receiving calls"): Do Not Disturb status pill.
+   Soft, rounded pills that match the light themes: a grey pill when off, a
+   pale danger-tinted pill with danger-coloured text when on, and the same
+   tint behind the "calls will go to voicemail" note. No hard borders. */
+.dnd-button[aria-pressed='false'] .dnd-status {
+  background-color: var(--theme-bg-highest);
+  color: var(--theme-text);
+  border: none;
+  border-radius: 999px;
+  padding: 2px 10px;
+  vertical-align: middle;
+}
+
+.dnd-button[aria-pressed='true'] .dnd-status,
+.dnd-reason {
+  background-color: color-mix(in srgb, var(--theme-danger) 12%, var(--theme-bg));
+  /* Danger darkened a little so it keeps 4.5:1 on the tint. */
+  color: color-mix(in srgb, var(--theme-danger) 85%, black);
+  border: none;
+}
+
+.dnd-button[aria-pressed='true'] .dnd-status {
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.dnd-reason {
+  border-radius: 8px;
+}
+
+/* Thread lists (calls, messages, voicemail).
+   Previews, transcriptions and timestamps are muted so names stand out.
+   Unread threads get an accent-container bar on the left and bold, bright text;
+   Google marks read items with .read on the container. */
+html .gv-root gv-thread-list-item .subtitle,
+html .gv-root gv-thread-list-item .subtitle gv-annotation,
+html .gv-root gv-thread-list-item .timestamp {
+  color: var(--theme-text-muted);
+  font-weight: 400;
+}
+
+html .gv-root gv-thread-list-item .container:not(.read) {
+  box-shadow: inset 4px 0 0 var(--theme-accent-container);
+}
+
+html .gv-root gv-thread-list-item .container:not(.read) .title,
+html .gv-root gv-thread-list-item .container:not(.read) gv-annotation {
+  color: var(--theme-text);
+  font-weight: 700;
+}
+
+html .gv-root gv-thread-list-item .container.read:hover {
+  background-color: var(--theme-bg-raised);
+}
+
+html .gv-root gv-thread-list-item .container:not(.read):hover {
+  background-color: var(--theme-bg-high);
+}
+
+/* Conversation: typed text in the compose box is full brightness, not muted. */
+html .gv-root gv-message-entry textarea {
+  color: var(--theme-text);
+}
+
+/* Open voicemail: rounded card with a soft shadow, spaced apart. */
+html .gv-root gv-voicemail-content .cards {
+  gap: 12px;
+}
+
+html .gv-root gv-voicemail-content .cards mat-card {
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  padding: 10px 14px;
+}
+
+/* Dialpad: accent container colour on hover. */
+html .gv-root gv-dialpad button:hover {
+  background-color: var(--theme-accent-container);
+}
+
+/* Menus, dropdowns and dialogs: a visible edge and a deeper shadow so they
+   separate from the page behind them. */
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-dialog-surface {
+  border: 1px solid var(--theme-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Slide toggles: accent-container track with a bright handle when on, grey when
+   off. Both token families are set (--mdc-switch-* for older Angular
+   Material, --mat-slide-toggle-* for newer). The check and cross icons only
+   show on hover, and "off" shows a cross instead of a dash. */
+html .gv-root .mat-mdc-slide-toggle {
+  --mdc-switch-selected-track-color: var(--theme-accent-container);
+  --mdc-switch-selected-hover-track-color: var(--theme-accent-container);
+  --mdc-switch-selected-focus-track-color: var(--theme-accent-container);
+  --mdc-switch-selected-pressed-track-color: var(--theme-accent-container);
+  --mdc-switch-selected-handle-color: var(--theme-text);
+  --mdc-switch-selected-hover-handle-color: var(--theme-text);
+  --mdc-switch-selected-focus-handle-color: var(--theme-text);
+  --mdc-switch-selected-pressed-handle-color: var(--theme-text);
+  --mdc-switch-selected-icon-color: var(--theme-bg);
+  --mdc-switch-unselected-track-color: var(--theme-bg-high);
+  --mdc-switch-unselected-hover-track-color: var(--theme-bg-high);
+  --mdc-switch-unselected-focus-track-color: var(--theme-bg-high);
+  --mdc-switch-unselected-pressed-track-color: var(--theme-bg-high);
+  --mdc-switch-unselected-handle-color: var(--theme-border);
+  --mdc-switch-unselected-hover-handle-color: var(--theme-border);
+  --mdc-switch-unselected-focus-handle-color: var(--theme-border);
+  --mdc-switch-unselected-pressed-handle-color: var(--theme-border);
+  --mdc-switch-unselected-icon-color: var(--theme-border);
+  --mat-switch-track-outline-color: var(--theme-border);
+  --mat-slide-toggle-selected-track-color: var(--theme-accent-container);
+  --mat-slide-toggle-selected-hover-track-color: var(--theme-accent-container);
+  --mat-slide-toggle-selected-focus-track-color: var(--theme-accent-container);
+  --mat-slide-toggle-selected-pressed-track-color: var(--theme-accent-container);
+  --mat-slide-toggle-selected-handle-color: var(--theme-text);
+  --mat-slide-toggle-selected-hover-handle-color: var(--theme-text);
+  --mat-slide-toggle-selected-focus-handle-color: var(--theme-text);
+  --mat-slide-toggle-selected-pressed-handle-color: var(--theme-text);
+  --mat-slide-toggle-selected-icon-color: var(--theme-bg);
+  --mat-slide-toggle-unselected-track-color: var(--theme-bg-high);
+  --mat-slide-toggle-unselected-hover-track-color: var(--theme-bg-high);
+  --mat-slide-toggle-unselected-focus-track-color: var(--theme-bg-high);
+  --mat-slide-toggle-unselected-pressed-track-color: var(--theme-bg-high);
+  --mat-slide-toggle-unselected-handle-color: var(--theme-border);
+  --mat-slide-toggle-unselected-hover-handle-color: var(--theme-border);
+  --mat-slide-toggle-unselected-focus-handle-color: var(--theme-border);
+  --mat-slide-toggle-unselected-pressed-handle-color: var(--theme-border);
+  --mat-slide-toggle-unselected-icon-color: var(--theme-border);
+  --mat-slide-toggle-track-outline-color: var(--theme-border);
+}
+
+html .gv-root .mdc-switch .mdc-switch__icon {
+  display: none;
+}
+
+html .gv-root .mdc-switch.mdc-switch--unselected:hover .mdc-switch__icon--off,
+html .gv-root .mdc-switch.mdc-switch--selected:hover .mdc-switch__icon--on {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+html .gv-root .mdc-switch.mdc-switch--unselected .mdc-switch__icon--off path {
+  d: path(
+    'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'
+  );
+}
+
+/* Header: hide the Upgrade promo button and the Google apps launcher (other
+   Google apps are out of place inside a Voice-only desktop window). */
+gv-base-product-controls .upgrade-link,
+header#gb a[aria-label='Google apps'] {
+  display: none;
+}
+
+/* The "Try one-click dialling" banner (register Voice as the browser's phone-link
+   handler) doesn't apply inside the desktop app. */
+gv-app-banner:has(gv-tel-registration-banner) {
+  display: none;
+}
+
+/* Dialpad number box: with Windows (or the OS) set to dark mode, Google gives
+   this input a near-black background even in its light theme. */
+html .gv-root gv-make-call-panel input.input {
+  background-color: transparent;
+  color: var(--theme-text);
+}

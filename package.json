@@ -24,6 +24,8 @@
  },
  "scripts": {
   "start": "electron .",
+  "start:inspect": "electron . --inspect=9229",
+  "theme-screenshots": "node scripts/theme-screenshots.mjs",
   "postinstall": "electron-builder install-app-deps",
   "build:windows": "electron-builder --windows",
   "build:mac": "electron-builder --mac",

@@ -201,8 +201,10 @@ function createWindow() {
 
     badgeGenerator = new BadgeGenerator(win);
 
-    win.webContents.on('new-window', function(e, url) {
-        e.preventDefault(); // Cancel the request to open the target URL in a new window
+    // Electron 22 removed the 'new-window' event, so links that open a new window (such as Google's
+    // sign-in) would otherwise open a second app window. setWindowOpenHandler replaces it.
+    win.webContents.setWindowOpenHandler(({url}) => {
+        // Always refuse the new window (returned below), then handle the target URL ourselves.
 
         // If the target URL is a Google Voice URL, have our main window navigate to it instead of opening
         // it in a new window.  This supports the ability to add additional accounts and switch between
@@ -218,6 +220,7 @@ function createWindow() {
         else {
             shell.openExternal(url);
         }
+        return {action: 'deny'};
     });
 
     // Whenever a request is made for the window to be closed, determine whether we should allow the close to

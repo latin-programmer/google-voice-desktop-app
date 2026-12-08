@@ -1,32 +1,78 @@
+/*
+ * Minty on top of Google Voice's own light theme. Colours from the app's
+ * original Minty theme (Bootswatch Minty, https://bootswatch.com/minty/):
+ * mint green accent and sent bubbles, received bubbles in light aqua, grey
+ * text, coloured header bar, filled bubbles with white text. Colours are
+ * darkened where needed to keep text readable (4.5:1 or better).
+ *
+ * The rules live in googlelight-base.scss; this file sets the palette plus the header bar and filled bubbles of the original
+ * theme.
+ */
 
-/* Color Palette */
-$background: white;
-$foreground: #5a5a5a;
-$primary: #78c2ad;
-$secondary: #6cc3d5;
-$selection: rgba(0, 0, 0, 0.075);
-
-@use 'base';
-
-/* Override some of the default values of base.css. Thats why they come after the include */
-%navbar,
-%navbar-search {
-    background-color: $primary;
+/* Palette */
+:root {
+  --theme-bg: #ffffff;
+  --theme-bg-lowest: #ffffff;
+  --theme-bg-raised: #f7f7f7;
+  --theme-bg-high: #f0f0f0;
+  --theme-bg-highest: #eaeaea;
+  --theme-bg-bright: #ffffff;
+  --theme-border: #acacac;
+  --theme-border-subtle: #e1e1e1;
+  --theme-text: #5a5a5a;
+  --theme-text-muted: #767676;
+  --theme-accent: #4f8072;
+  --theme-on-accent: #ffffff;
+  --theme-accent-container: #d6ede6;
+  --theme-link: #467164;
+  --theme-link-hover: #3a5d53;
+  --theme-link-visited: #457d88;
+  --theme-link-on-accent: #ffffff;
+  --theme-link-on-accent-hover: #e6f2ef;
+  --theme-danger: #bd593c;
+  --theme-bubble-received: #467f8a;
+  --theme-header-bg: #4f8072;
+  --theme-on-header: #ffffff;
+  --theme-bubble-sent: #4f8072;
+  --theme-bubble-sent-text: #ffffff;
+  --theme-bubble-received-text: #ffffff;
 }
 
-%navbar-title,
-%navbar input,
-%navbar svg,
-%navbar input::placeholder,
-%navbar-search svg {
-    color: $background;
+@use 'googlelight-base';
+
+/* Header: Minty's coloured bar with white text and icons, as in the
+   original Minty theme. The search box keeps Google's own light field. */
+header#gb {
+  background-color: var(--theme-header-bg);
 }
 
-%navbar input::placeholder {
-    opacity: .7;
+header#gb a[aria-label='Google Voice'] span,
+header#gb [role='heading'] {
+  color: var(--theme-on-header);
 }
 
-%conversation-message-recieved,
-%conversation-message-sent {
-    color: $background;
+header#gb svg {
+  fill: var(--theme-on-header);
+}
+
+/* Audio settings, Help and Settings buttons (Google's icon font). */
+header#gb button[gv-test-id$='-ogb-button'] mat-icon {
+  color: var(--theme-on-header);
+}
+
+header#gb form[role='search'] svg {
+  fill: var(--theme-text-muted);
+}
+
+/* Conversation: filled bubbles with white text, as in the original Minty
+   theme (sent bubbles use --theme-bubble-sent). Colours are darkened from the
+   originals so white text reaches 4.5:1. */
+html .gv-root gv-message-item .message-row:not(.outgoing) .bubble {
+  background-color: var(--theme-bubble-received);
+  color: var(--theme-bubble-received-text);
+}
+
+html .gv-root gv-message-item .message-row:not(.outgoing) .bubble a {
+  color: var(--theme-bubble-received-text);
+  text-decoration: underline;
 }
