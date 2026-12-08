@@ -93,3 +93,18 @@ can look at the `src/themes/mappings.scss` file. For example %conversation-link 
 
 If you need to target a component specifically for your theme then you can always include a one-off css selector in your theme, its going to work fine but I would recommend talking to me and trying to understand my thought process when creating these components
 and perhaps it makes sense to pull out another component by itself.
+
+## Testing themes with screenshots
+`scripts/theme-screenshots.mjs` takes screenshots of every theme on every page, so you can check a theme change across the whole app in one go. It drives the running app through the Node inspector: themes are applied with the app's own `cssInjector.js`, pages are changed by clicking Google Voice's own links from inside the page, and screenshots come from Electron's `capturePage()`. It never touches your mouse or keyboard, so the window can stay in the background.
+
+You need Node 22 or newer (for its built-in `fetch` and `WebSocket`).
+
+1. Start the app with the inspector turned on, and sign in:
+   `npm run start:inspect`
+2. In a second terminal, screenshot every theme from the Settings picker on Messages, Calls, Voicemail, Contacts and Settings:
+   `npm run theme-screenshots -- matrix`
+3. The screenshots land in `theme-screenshots/` as `<theme>-<page>.png`.
+
+You can narrow it down, for example `npm run theme-screenshots -- matrix dracula,minty messages,settings`, or use the single steps: `theme <name>`, `nav <page>`, `open` (first thread in the list), `shot <name>` and `eval <javascript>` (runs in the Google Voice page, handy for checking selectors). The injector reads theme files from disk each time, so you can edit a `.scss` file and re-run without restarting the app. Run `npm run theme-screenshots -- --help` for all options (port, output folder, width, wait time).
+
+The screenshots show your real Google Voice account. `theme-screenshots/` is in `.gitignore`; check them before you share any.
