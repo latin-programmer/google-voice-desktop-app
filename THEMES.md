@@ -95,13 +95,13 @@ If you need to target a component specifically for your theme then you can alway
 and perhaps it makes sense to pull out another component by itself.
 
 ## Testing themes with screenshots
-`scripts/theme-screenshots.mjs` takes screenshots of every theme on every page, so you can check a theme change across the whole app in one go. It drives the running app through the Node inspector: themes are applied with the app's own `cssInjector.js`, pages are changed by clicking Google Voice's own links from inside the page, and screenshots come from Electron's `capturePage()`. It never touches your mouse or keyboard, so the window can stay in the background.
+`scripts/theme-screenshots.mjs` takes screenshots of every theme on every page, so you can check a theme change across the whole app in one go. It drives the running app through the Node inspector: themes are applied exactly as the Settings window applies them (so the last theme it applies is also saved as your theme), pages are changed through Google Voice's own navigation from inside the page, and screenshots come from Electron's `capturePage()`. It never touches your mouse or keyboard, so the window can stay in the background.
 
 You need Node 22 or newer (for its built-in `fetch` and `WebSocket`).
 
 1. Start the app with the inspector turned on, and sign in:
    `npm run start:inspect`
-2. In a second terminal, screenshot every theme from the Settings picker on Messages, Calls, Voicemail, Contacts and Settings:
+2. In a second terminal, screenshot every theme from the Settings picker on Calls, Messages, Voicemail and Settings:
    `npm run theme-screenshots -- matrix`
 3. The screenshots land in `theme-screenshots/` as `<theme>-<page>.png`.
 

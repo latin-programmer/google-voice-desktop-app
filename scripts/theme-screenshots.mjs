@@ -3,9 +3,9 @@
  * Theme screenshot tool for theme authors.
  *
  * Drives a running copy of the app (started with `npm run start:inspect`) through
- * the Node inspector on its main process. Themes are applied with the app's own
- * src/utils/cssInjector.js, pages are changed by clicking Google Voice's own nav
- * links from inside the page, and screenshots come from webContents.capturePage(),
+ * the Node inspector on its main process. Themes are applied exactly as the Settings
+ * window applies them (its pref-change-theme message, so the choice is also saved as
+ * your theme), pages are changed through Google Voice's own nav from inside the page, and screenshots come from webContents.capturePage(),
  * so nothing touches your mouse or keyboard and the window can sit in the background.
  *
  * The injector reads the theme files from disk on every call, so you can edit a
@@ -17,12 +17,13 @@
  * Commands:
  *   matrix [themes] [views]   For each view, then each theme: switch and screenshot.
  *                             themes: comma list, default every theme in the Settings picker.
- *                             views:  comma list, default messages,calls,voicemail,contacts,settings.
+ *                             views:  comma list, default calls,messages,voicemail,settings.
  *   theme <name>              Apply one theme ("default" removes it).
- *   nav <view>                Click the first link whose href contains <view>.
+ *   nav <view>                Go to a page: calls, messages, voicemail, archive, spam, settings.
  *   open                      Open the first thread in the current list.
  *   shot <name>               Save one screenshot as <name>.png.
  *   eval <expression>         Evaluate JavaScript in the Google Voice page and print the result.
+ *   eval --file <path>        Same, with the JavaScript read from a file (avoids shell quoting).
  *
  * Options:
  *   --port <n>     Inspector port (default 9229, or THEME_SCREENSHOTS_PORT).
@@ -113,12 +114,7 @@ await main(`(() => {
   const path = req('path');
   const win = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('voice.google.com'));
   if (!win) throw new Error('No Google Voice window is open');
-  if (!globalThis.__themeShots) {
-    const Injector = req(path.join(app.getAppPath(), 'src', 'utils', 'cssInjector.js'));
-    globalThis.__themeShots = { injector: new Injector(app, win) };
-  }
-  Object.assign(globalThis.__themeShots, { win, fs: req('fs'), path });
-  globalThis.__themeShots.injector.win = win;
+  globalThis.__themeShots = { win, fs: req('fs'), path, ipcMain: req('electron').ipcMain };
   return true;
 })()`);
 
@@ -128,33 +124,47 @@ const page = expression =>
 
 // ---- commands -------------------------------------------------------------
 async function theme(name) {
-  await main(`__themeShots.injector.injectTheme(${JSON.stringify(name)})`);
+  // Same path as picking a theme in Settings: one injector, and the choice is saved.
+  await main(`__themeShots.ipcMain.emit('pref-change-theme', {}, ${JSON.stringify(name)})`);
   await sleep(700); // insertCSS is asynchronous
   return name;
 }
 
 async function nav(view) {
-  const href = await page(`(() => {
-    const a = [...document.querySelectorAll('a[href]')].find(a => a.getAttribute('href').includes(${JSON.stringify(view)}));
-    if (!a) return null;
-    a.click();
-    return a.getAttribute('href');
+  // Google Voice's side nav links carry gv-test-id="sidenav-<view>" and no href; the
+  // header has "<name>-ogb-button" buttons (settings, help). Fall back to an href or
+  // aria-label match, and finally to the in-app router via the URL.
+  const r = await page(`(() => {
+    const v = ${JSON.stringify(view)};
+    const el = document.querySelector('[gv-test-id="sidenav-' + v + '"], [gv-test-id="' + v + '-ogb-button"]')
+      || [...document.querySelectorAll('a[href]')].find(a => a.getAttribute('href').includes(v))
+      || [...document.querySelectorAll('a[aria-label], button[aria-label]')].find(e => e.getAttribute('aria-label').toLowerCase().startsWith(v.toLowerCase()));
+    if (el) { el.click(); return 'clicked ' + (el.getAttribute('gv-test-id') || el.getAttribute('aria-label') || el.getAttribute('href')); }
+    const base = location.pathname.match(/^\\/u\\/\\d+\\//)?.[0] ?? '/u/0/';
+    history.pushState({}, '', base + v);
+    dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    return 'routed to ' + base + v;
   })()`);
   await sleep(opts.wait);
-  return href ?? `no link for "${view}"`;
+  return r;
 }
-
 async function open() {
+  // A bare click() is ignored: Google's list items react to the full pointer sequence.
   const r = await page(`(() => {
-    const el = document.querySelector('gv-thread-list-item .container, gv-thread-list-item');
+    const el = document.querySelector('gv-thread-list-item .container');
     if (!el) return 'no thread in this list';
-    el.click();
+    const b = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 };
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    el.dispatchEvent(new MouseEvent('mousedown', o));
+    el.dispatchEvent(new PointerEvent('pointerup', o));
+    el.dispatchEvent(new MouseEvent('mouseup', o));
+    el.dispatchEvent(new MouseEvent('click', o));
     return 'opened first thread';
   })()`);
   await sleep(opts.wait);
   return r;
 }
-
 async function shot(name) {
   return main(`(async () => {
     const { win, fs, path } = __themeShots;
@@ -173,10 +183,14 @@ try {
     case 'nav': console.log(await nav(args[0])); break;
     case 'open': console.log(await open()); break;
     case 'shot': console.log(await shot(args[0] ?? 'screenshot')); break;
-    case 'eval': console.log(JSON.stringify(await page(args.join(' ')), null, 2)); break;
+    case 'eval': {
+      const code = args[0] === '--file' ? fs.readFileSync(args[1], 'utf8') : args.join(' ');
+      console.log(JSON.stringify(await page(code), null, 2));
+      break;
+    }
     case 'matrix': {
       const themes = args[0] ? args[0].split(',') : pickerThemes();
-      const views = args[1] ? args[1].split(',') : ['messages', 'calls', 'voicemail', 'contacts', 'settings'];
+      const views = args[1] ? args[1].split(',') : ['calls', 'messages', 'voicemail', 'settings'];
       for (const view of views) {
         console.log(`${view}: ${await nav(view)}`);
         if (['messages', 'calls', 'voicemail'].includes(view)) console.log(`  ${await open()}`);

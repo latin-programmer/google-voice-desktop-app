@@ -19,8 +19,8 @@
   --theme-bg-bright: #30525c;
   --theme-border: #839496;
   --theme-border-subtle: #2c4c56;
-  --theme-text: #ffffff;
-  --theme-text-muted: #93a1a1;
+  --theme-text: #fdf6e3;
+  --theme-text-muted: #c1c4bb;
   --theme-accent: #2aa198;
   --theme-on-accent: #002b36;
   --theme-accent-container: #136062;
@@ -40,4 +40,15 @@
 html .gv-root gv-message-item .message-row:not(.outgoing) .bubble {
   background-color: var(--theme-bubble-received);
   color: var(--theme-text);
+}
+
+/* Unread-count badges on the side rail: Solarized yellow (the original Solar
+   theme's secondary colour) with bold base03 text, so they stand out from the
+   cyan accents. */
+html .gv-root .navItemBadge .mat-badge-content {
+  background-color: #eee8d5;
+  color: #073642;
+  border: 1.5px solid #2aa198;
+  box-sizing: border-box;
+  font-weight: 700;
 }

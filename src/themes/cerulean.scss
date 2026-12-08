@@ -56,6 +56,11 @@ header#gb svg {
   fill: var(--theme-on-header);
 }
 
+/* Audio settings, Help and Settings buttons (Google's icon font). */
+header#gb button[gv-test-id$='-ogb-button'] mat-icon {
+  color: var(--theme-on-header);
+}
+
 header#gb form[role='search'] svg {
   fill: var(--theme-text-muted);
 }

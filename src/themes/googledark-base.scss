@@ -228,6 +228,12 @@ header#gb a[aria-label='Google apps'] {
   display: none;
 }
 
+/* The "Try one-click dialling" banner (register Voice as the browser's phone-link
+   handler) doesn't apply inside the desktop app. */
+gv-app-banner:has(gv-tel-registration-banner) {
+  display: none;
+}
+
 /* Scrollbars: no custom styling. Google uses the browser's native scrollbars
    (arrow buttons, normal track and thumb), and color-scheme: dark above makes
    the browser draw them dark. */
@@ -245,6 +251,13 @@ header#gb form[role='search'] input {
 
 header#gb form[role='search'] input::placeholder {
   color: var(--theme-text-muted);
+}
+
+/* Search suggestions dropdown (the Google bar appends it to <body>): its own
+   background stays white and shows as a white edge through its transparent
+   1px border. */
+body > [role='listbox'] {
+  background-color: var(--theme-bg);
 }
 
 /* Call icons: Google hard-codes light-theme blue and red, and the red
