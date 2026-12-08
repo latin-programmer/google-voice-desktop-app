@@ -8,6 +8,15 @@ If all you want to do is create a theme that looks like one of the existing them
 5. Then go into `src/pages/customize.html` and add a new option tag like so `<option value="THEME FILE NAME WITHOUT .scss">THEME NAME</option>`
 6. Run `npm run start` to start the app and test your theme
 
+## Themes built on Google's own Material theme
+Google Dark, Dracula, Solar, DarkPlus, Minty and Cerulean don't use `base.scss` or `mappings.scss`. Google Voice ships its own light and dark Material 3 themes, and these themes switch on the right one and re-colour it, which holds up much better when Google changes the page. To make one:
+1. Copy a theme of the same kind: `googledark.scss` or `dracula.scss` for dark, `minty.scss` for light.
+2. Change the `--theme-*` colours in its `:root` block. Keep text readable: aim for a contrast of 4.5:1 or better against the backgrounds it sits on.
+3. Keep its `@use 'googledark-base';` or `@use 'googlelight-base';` line: `cssInjector.js` pastes in that file there. The dark and light base files are independent of each other.
+4. Add an `<option>` to `src/pages/customize.html` as above.
+
+Don't write `!important` in any theme: the injector adds it to every declaration, and a doubled `!important !important` makes the browser drop the declaration.
+
  ## Building a custom theme
  If you really hate yourself and you want to build a custom theme or theme some specific part of the application a different way then you certainly can do that. I tried to break down the page into somewhat logical pieces and allow you to style those specific pieces. There are 5 main components that you can style, and there are base styles applied to these components in the `base.scss` file. This file does basic things like set background / foreground colors. 
  Fair warning, since I was attemping to simiplify it greatly, some of the generated selectors can be very complex and match many things that might not be intended. If you are having trouble please reach out to me on discord.

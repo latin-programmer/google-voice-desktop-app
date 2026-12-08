@@ -1,16 +1,43 @@
+/*
+ * Solar on top of Google Voice's own dark theme. Solarized dark colours, as in
+ * the app's original Solar theme: cyan accent and sent bubbles, received
+ * bubbles in a dim Solarized yellow, Solarized blue links, red for missed calls.
+ * Accent colours are mixed toward the background or white where needed to keep
+ * text readable (4.5:1 or better).
+ *
+ * The rules live in googledark-base.scss; this file only sets the palette,
+ * plus the received-bubble colour that the original theme had.
+ */
 
-/* Color Palette */
+/* Palette */
+:root {
+  --theme-bg: #002b36;
+  --theme-bg-lowest: #00212b;
+  --theme-bg-raised: #073642;
+  --theme-bg-high: #17414c;
+  --theme-bg-highest: #234a54;
+  --theme-bg-bright: #30525c;
+  --theme-border: #839496;
+  --theme-border-subtle: #2c4c56;
+  --theme-text: #ffffff;
+  --theme-text-muted: #93a1a1;
+  --theme-accent: #2aa198;
+  --theme-on-accent: #002b36;
+  --theme-accent-container: #136062;
+  --theme-link: #92c5e8;
+  --theme-link-hover: #bedcf2;
+  --theme-link-visited: #989cd6;
+  --theme-link-on-accent: #bedcf2;
+  --theme-link-on-accent-hover: #deeef8;
+  --theme-danger: #e56563;
+  --theme-bubble-received: #3f4c23;
+}
 
-$background: #002b36;
-$foreground: white;
-$primary: #2aa198;
-$secondary: #b58900 ;
-$selection: #839496;
+@use 'googledark-base';
 
-
-@use 'base';
-
-/** Hacky border color fix for conversation list */
-%conversation > div {
-    border-color: $foreground;
+/* Conversation: received bubbles in the theme's secondary colour, as in the
+   original Solar theme (sent bubbles use --theme-accent-container). */
+html .gv-root gv-message-item .message-row:not(.outgoing) .bubble {
+  background-color: var(--theme-bubble-received);
+  color: var(--theme-text);
 }

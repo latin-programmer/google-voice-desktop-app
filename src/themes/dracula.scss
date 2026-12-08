@@ -1,17 +1,42 @@
-/* Color palette */
-$background: #282a36;
-$foreground: #CCCCCC;
-$primary: #6272a4;
-$secondary: #bd93f9;
-$selection: #44475a;
+/*
+ * Dracula on top of Google Voice's own dark theme. Colours from the app's
+ * original Dracula theme and the Dracula palette (https://github.com/dracula/dracula-theme):
+ * purple accent, sent bubbles in the comment blue-grey, received bubbles in a
+ * dim purple, cyan links, Dracula red for missed calls.
+ *
+ * The rules live in googledark-base.scss; this file only sets the palette,
+ * plus the received-bubble colour that the original theme had.
+ */
 
-@use 'base';
-
-%side-nav {
-    border-right: 1px solid $foreground;
+/* Palette */
+:root {
+  --theme-bg: #282a36;
+  --theme-bg-lowest: #21222c;
+  --theme-bg-raised: #333644;
+  --theme-bg-high: #3c3e4f;
+  --theme-bg-highest: #44475a;
+  --theme-bg-bright: #4e5674;
+  --theme-border: #6272a4;
+  --theme-border-subtle: #44475a;
+  --theme-text: #cccccc;
+  --theme-text-muted: #a8a8ab;
+  --theme-accent: #bd93f9;
+  --theme-on-accent: #282a36;
+  --theme-accent-container: #4b5578;
+  --theme-link: #8be9fd;
+  --theme-link-hover: #b9f2fe;
+  --theme-link-visited: #ff79c6;
+  --theme-link-on-accent: #8be9fd;
+  --theme-link-on-accent-hover: #b9f2fe;
+  --theme-danger: #ff5555;
+  --theme-bubble-received: #554a70;
 }
 
-/** Hacky border color fix for conversation list */
-%conversation > div {
-    border-color: $foreground;
+@use 'googledark-base';
+
+/* Conversation: received bubbles in the theme's secondary colour, as in the
+   original Dracula theme (sent bubbles use --theme-accent-container). */
+html .gv-root gv-message-item .message-row:not(.outgoing) .bubble {
+  background-color: var(--theme-bubble-received);
+  color: var(--theme-text);
 }

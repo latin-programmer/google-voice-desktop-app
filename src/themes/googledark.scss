@@ -1,0 +1,29 @@
+/*
+ * Google Dark: Google Voice's own built-in dark theme, re-tinted with a warm
+ * dark palette. The rules live in googledark-base.scss.
+ */
+
+/* Palette */
+:root {
+  --theme-bg: rgb(24, 26, 27);
+  --theme-bg-lowest: rgb(18, 20, 21);
+  --theme-bg-raised: rgb(34, 38, 40);
+  --theme-bg-high: rgb(42, 46, 48);
+  --theme-bg-highest: rgb(52, 57, 60);
+  --theme-bg-bright: rgb(62, 67, 70);
+  --theme-border: rgb(140, 130, 115);
+  --theme-border-subtle: rgb(64, 61, 56);
+  --theme-text: rgb(232, 230, 227);
+  --theme-text-muted: rgb(192, 186, 178);
+  --theme-accent: rgb(110, 200, 175);
+  --theme-on-accent: rgb(10, 40, 35);
+  --theme-accent-container: rgb(23, 55, 53);
+  --theme-link: rgb(110, 190, 245);
+  --theme-link-hover: rgb(160, 215, 250);
+  --theme-link-visited: rgb(190, 160, 240);
+  --theme-link-on-accent: rgb(120, 210, 235);
+  --theme-link-on-accent-hover: rgb(170, 232, 245);
+  --theme-danger: rgb(240, 110, 100);
+}
+
+@use 'googledark-base';
