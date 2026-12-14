@@ -57,7 +57,31 @@ contextMenu({
 // "Electron" Start Menu shortcut, which would otherwise take over the installed app's toast
 // name and icon.
 if (isWindows()){
-    app.setAppUserModelId(app.isPackaged ? constants.APPLICATION_ID : constants.APPLICATION_ID + '.dev');
+    const appUserModelId = app.isPackaged ? constants.APPLICATION_ID : constants.APPLICATION_ID + '.dev';
+    app.setAppUserModelId(appUserModelId);
+    registerAppUserModelId(appUserModelId);
+}
+
+// Register the app ID's name and icon under HKCU\Software\Classes\AppUserModelId, as Firefox does.
+// Windows can then show this app's notifications (with its name and icon) without resolving the ID
+// through a Start Menu shortcut. Explorer's shortcut list can go stale (it did after shortcuts were
+// moved during testing), and Windows then delivers the toasts but never shows them.
+function registerAppUserModelId(appUserModelId) {
+    const fs = require('fs');
+    const { execFile } = require('child_process');
+    try {
+        // Windows can't read files inside app.asar, so keep a copy of the icon in the user data folder.
+        const iconFile = path.join(app.getPath('userData'), 'notification-icon.png');
+        fs.writeFileSync(iconFile, fs.readFileSync(icon));
+        const key = 'HKCU\\Software\\Classes\\AppUserModelId\\' + appUserModelId;
+        const add = (name, type, value) => execFile('reg.exe', ['add', key, '/v', name, '/t', type, '/d', value, '/f'], { windowsHide: true }, (err) => {
+            if (err) { console.error('Could not register ' + name + ' for ' + appUserModelId + ': ' + err.message); }
+        });
+        add('DisplayName', 'REG_SZ', constants.APPLICATION_NAME);
+        add('IconUri', 'REG_SZ', iconFile);
+    } catch (e) {
+        console.error('Could not register the app ID: ' + e.message);
+    }
 }
 
 // Setup notification shim to focus window
