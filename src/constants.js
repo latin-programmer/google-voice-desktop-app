@@ -5,6 +5,12 @@
 // Strings
 const APPLICATION_NAME = 'Voice Desktop';
 const APPLICATION_ID   = 'com.jerrkawz.voiceDesktop'; // Must match "build.appId" in package.json
+// Windows notification ID. Deliberately not APPLICATION_ID: the app registers this ID's name and icon
+// in the registry, so notifications don't depend on Explorer's Start Menu shortcut list, which can
+// keep an old shortcut's name and icon ("Electron") for APPLICATION_ID until the next sign-in.
+// Electron re-stamps the installed shortcut with this ID, so taskbar pinning still groups correctly.
+const WINDOWS_APP_USER_MODEL_ID  = 'com.jerrkawz.voiceDesktop.app';
+const NOTIFICATION_DISPLAY_NAME  = 'Google Voice';
 
 // Images
 const APPLICATION_ICON_LARGE                = '1024px-Google_Voice_icon_(2020).png';
@@ -33,7 +39,9 @@ const DEFAULT_HIDE_DIALER_SIDEBAR     = false;
 module.exports = {
     // Strings
     APPLICATION_NAME, // Application name (displayed in various places)
-    APPLICATION_ID,   // Application ID, also used as the Windows Application User Model ID
+    APPLICATION_ID,   // Application ID (electron-builder appId)
+    WINDOWS_APP_USER_MODEL_ID, // Windows Application User Model ID used for notifications
+    NOTIFICATION_DISPLAY_NAME, // Name Windows shows on this app's notifications
 
     // Images
     APPLICATION_ICON_LARGE,                // Main application icon (large)  --sufficient size for MacOS Doc

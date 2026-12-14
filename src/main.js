@@ -57,7 +57,7 @@ contextMenu({
 // "Electron" Start Menu shortcut, which would otherwise take over the installed app's toast
 // name and icon.
 if (isWindows()){
-    const appUserModelId = app.isPackaged ? constants.APPLICATION_ID : constants.APPLICATION_ID + '.dev';
+    const appUserModelId = app.isPackaged ? constants.WINDOWS_APP_USER_MODEL_ID : constants.WINDOWS_APP_USER_MODEL_ID + '.dev';
     app.setAppUserModelId(appUserModelId);
     registerAppUserModelId(appUserModelId);
 }
@@ -77,7 +77,7 @@ function registerAppUserModelId(appUserModelId) {
         const add = (name, type, value) => execFile('reg.exe', ['add', key, '/v', name, '/t', type, '/d', value, '/f'], { windowsHide: true }, (err) => {
             if (err) { console.error('Could not register ' + name + ' for ' + appUserModelId + ': ' + err.message); }
         });
-        add('DisplayName', 'REG_SZ', constants.APPLICATION_NAME);
+        add('DisplayName', 'REG_SZ', constants.NOTIFICATION_DISPLAY_NAME);
         add('IconUri', 'REG_SZ', iconFile);
     } catch (e) {
         console.error('Could not register the app ID: ' + e.message);
