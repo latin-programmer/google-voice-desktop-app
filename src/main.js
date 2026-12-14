@@ -53,8 +53,11 @@ contextMenu({
 // (electron-builder NSIS) stamps that shortcut with "build.appId" from package.json.  Toasts
 // then show the shortcut's name ("Voice Desktop").  If we don't set it at all,
 // "electron.app.Electron" will be displayed instead.
+// Unpackaged runs (npm start) get their own ID: Electron stamps the running ID onto its own
+// "Electron" Start Menu shortcut, which would otherwise take over the installed app's toast
+// name and icon.
 if (isWindows()){
-    app.setAppUserModelId(constants.APPLICATION_ID);
+    app.setAppUserModelId(app.isPackaged ? constants.APPLICATION_ID : constants.APPLICATION_ID + '.dev');
 }
 
 // Setup notification shim to focus window
