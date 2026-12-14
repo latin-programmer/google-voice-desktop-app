@@ -48,11 +48,13 @@ contextMenu({
     showInspectElement: true
 });
 
-// If we're running on Windows, set our Application User Model ID to our application name.
-// This will be displayed in all system Toasts that get generated to display notifications
-// to the user.  If we don't do this, "electron.app.Electron" will be displayed instead.
+// If we're running on Windows, set our Application User Model ID.  Windows only shows toasts
+// reliably when this ID matches the one on the app's Start Menu shortcut, and the installer
+// (electron-builder NSIS) stamps that shortcut with "build.appId" from package.json.  Toasts
+// then show the shortcut's name ("Voice Desktop").  If we don't set it at all,
+// "electron.app.Electron" will be displayed instead.
 if (isWindows()){
-    app.setAppUserModelId(constants.APPLICATION_NAME);
+    app.setAppUserModelId(constants.APPLICATION_ID);
 }
 
 // Setup notification shim to focus window
@@ -98,7 +100,12 @@ function createWindow() {
             spellcheck: true,
             preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: true,
-            contextIsolation: false
+            contextIsolation: false,
+            // Keep Google Voice running at full speed while the window is minimised or hidden in
+            // the notification area.  With throttling on, Chromium slows the page's timers right
+            // down after a few minutes in the background, which can delay or drop the code that
+            // raises new-message and voicemail notifications.
+            backgroundThrottling: false
         }
     })
     //win.webContents.openDevTools();

@@ -4,6 +4,7 @@
 
 // Strings
 const APPLICATION_NAME = 'Voice Desktop';
+const APPLICATION_ID   = 'com.jerrkawz.voiceDesktop'; // Must match "build.appId" in package.json
 
 // Images
 const APPLICATION_ICON_LARGE                = '1024px-Google_Voice_icon_(2020).png';
@@ -31,6 +32,7 @@ const DEFAULT_HIDE_DIALER_SIDEBAR     = false;
 module.exports = {
     // Strings
     APPLICATION_NAME, // Application name (displayed in various places)
+    APPLICATION_ID,   // Application ID, also used as the Windows Application User Model ID
 
     // Images
     APPLICATION_ICON_LARGE,                // Main application icon (large)  --sufficient size for MacOS Doc
