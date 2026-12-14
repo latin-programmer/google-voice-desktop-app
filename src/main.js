@@ -2,9 +2,9 @@
 const { app, nativeImage, BrowserWindow, Tray, Menu, ipcMain, BrowserView, shell, powerMonitor, systemPreferences } = require('electron');
 const constants = require('./constants');
 const AutoLaunch = require('auto-launch')
-// electron-context-menu and electron-store are ES modules. Electron's Node loads them with require()
+// electron-store is an ES module. Electron's Node loads it with require()
 // and returns the module namespace, so take the default export.
-const contextMenu = require('electron-context-menu').default;
+const { setupPageContextMenu } = require('./utils/pageContextMenu');
 const BadgeGenerator = require('./badge_generator');
 const path = require('path');
 const CSSInjector = require('./utils/cssInjector');
@@ -44,11 +44,8 @@ powerMonitor.on('shutdown', () => {
     exitApplication();
 });
 
-// Setup context menu
-contextMenu({
-    showSaveImage: true,
-    showInspectElement: true
-});
+// Right-click menu, drawn inside the page so it stays open when another window takes focus
+setupPageContextMenu();
 
 // If we're running on Windows, set our Application User Model ID.  Windows only shows toasts
 // reliably when this ID matches the one on the app's Start Menu shortcut, and the installer
