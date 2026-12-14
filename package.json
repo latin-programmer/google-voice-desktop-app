@@ -1,6 +1,6 @@
 {
  "name": "voice-desktop-app",
- "version": "2025.102.101",
+ "version": "2026.12.14",
  "description": "An electron shell wrapper for the google voice app",
  "main": "src/main.js",
  "build": {
@@ -44,13 +44,13 @@
  "author": "latin-programmer",
  "license": "ISC",
  "dependencies": {
-  "auto-launch": "^5.0.5",
-  "electron-context-menu": "^3.1.1",
-  "electron-store": "^8.0.0",
+  "auto-launch": "^5.0.6",
+  "electron-context-menu": "^3.6.1",
+  "electron-store": "^8.2.0",
   "sass": "~1.93.3"
  },
  "devDependencies": {
-  "electron": "^42.11.16",
+  "electron": "^45.7.0",
   "electron-builder": "^26.15.3"
  },
  "overrides": {
