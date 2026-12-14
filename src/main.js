@@ -190,6 +190,20 @@ function createWindow() {
 
     // Navigate the window to Google Voice.  When it finishes loading, modify Google's markup as needed
     // to support user customizations that we allow the user to make from within our application UI.
+    // When nobody is signed in, Google redirects voice.google.com to the Google Workspace marketing
+    // page for Voice.  Send the user straight to the personal-account sign-in page instead.
+    win.webContents.on('will-redirect', (event, url) => {
+        if (isVoiceMarketingPage(url)) {
+            event.preventDefault();
+            win.loadURL(constants.URL_GOOGLE_VOICE_SIGN_IN);
+        }
+    });
+    win.webContents.on('did-navigate', (event, url) => {
+        if (isVoiceMarketingPage(url)) {
+            win.loadURL(constants.URL_GOOGLE_VOICE_SIGN_IN);
+        }
+    });
+
     loadGoogleVoice();
     win.webContents.on('did-finish-load', () => {
         // Re-apply the theme last selected by the user.
@@ -468,6 +482,16 @@ function saveWindowSize() {
 
 function isMac()     {return (process.platform === 'darwin');}
 function isWindows() {return (process.platform === 'win32');}
+
+// True for the Google Workspace marketing page that signed-out visitors to voice.google.com land on.
+function isVoiceMarketingPage(url) {
+    try {
+        const u = new URL(url);
+        return u.hostname === 'workspace.google.com' && /^\/(intl\/[^/]+\/)?products\/voice\/?$/.test(u.pathname);
+    } catch (e) {
+        return false;
+    }
+}
 
 // ====================================================================================================================
 // Invokable IPC Handlers

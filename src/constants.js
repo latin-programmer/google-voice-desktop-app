@@ -14,6 +14,7 @@ const APPLICATION_ICON_SMALL_WITH_INDICATOR = 'tray-dirty-Google_Voice_icon_(202
 
 // URLs
 const URL_GOOGLE_VOICE           = 'https://voice.google.com'
+const URL_GOOGLE_VOICE_SIGN_IN   = 'https://accounts.google.com/AccountChooser?continue=https://voice.google.com/landing&service=grandcentral'
 const URL_GITHUB_README          = 'https://github.com/latin-programmer/google-voice-desktop-app/blob/master/README.md'
 const URL_GITHUB_SECURITY_POLICY = 'https://github.com/latin-programmer/google-voice-desktop-app/blob/master/SECURITY.md'
 const URL_GITHUB_VIEW_ISSUES     = 'https://github.com/latin-programmer/google-voice-desktop-app/issues';
@@ -42,6 +43,7 @@ module.exports = {
  
     // URLs
     URL_GOOGLE_VOICE,           // Google Voice homepage
+    URL_GOOGLE_VOICE_SIGN_IN,   // Google Voice (personal account) sign-in page
     URL_GITHUB_README,          // The "README.md" file on GitHub
     URL_GITHUB_SECURITY_POLICY, // The "SECURITY.md" file on GitHub
     URL_GITHUB_VIEW_ISSUES,     // List of currently logged issues on GitHub
