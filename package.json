@@ -45,9 +45,9 @@
  "license": "ISC",
  "dependencies": {
   "auto-launch": "^5.0.6",
-  "electron-context-menu": "^3.6.1",
-  "electron-store": "^8.2.0",
-  "sass": "~1.93.3"
+  "electron-context-menu": "^5.1.0",
+  "electron-store": "^12.0.0",
+  "sass": "^1.109.0"
  },
  "devDependencies": {
   "electron": "^45.7.0",
