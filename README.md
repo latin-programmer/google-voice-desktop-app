@@ -47,6 +47,8 @@ Not only themes but also a system for themeing! If you want to create your own t
 
 `npm start`
 
+On Windows, `npm start` uses the app ID `com.jerrkawz.voiceDesktop.dev`, not the installed app's `com.jerrkawz.voiceDesktop`. Electron stamps whatever ID is running onto its own "Electron" Start Menu shortcut, and Windows takes a notification's name and icon from the Start Menu shortcut with the matching ID. If a source run ever used the installed app's ID, the installed app's notifications show as "Electron". To fix that, delete `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Electron.lnk`.
+
 To build yourself you can run
 `npm run build:windows` or `npm run build:mac` or `npm run build:linux`
 
