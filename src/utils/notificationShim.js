@@ -29,7 +29,18 @@ module.exports.notificationShim = function(appPath) {
     };
 
     Notification.prototype = OldNotification.prototype;
-    Notification.permission = OldNotification.permission;
-    Notification.requestPermission = OldNotification.requestPermission;
+
+    // Forward the static members to the real class.  "permission" must be a live getter: copying it
+    // once at preload time freezes whatever value it had then, so the page could keep seeing
+    // "default" after permission was granted and never show a notification.
+    Object.defineProperty(Notification, 'permission', {
+        get: () => OldNotification.permission,
+        configurable: true
+    });
+    Object.defineProperty(Notification, 'maxActions', {
+        get: () => OldNotification.maxActions,
+        configurable: true
+    });
+    Notification.requestPermission = (...args) => OldNotification.requestPermission(...args);
 };
 

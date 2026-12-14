@@ -2,11 +2,13 @@
 const { app, nativeImage, BrowserWindow, Tray, Menu, ipcMain, BrowserView, shell, powerMonitor, systemPreferences } = require('electron');
 const constants = require('./constants');
 const AutoLaunch = require('auto-launch')
-const contextMenu = require('electron-context-menu');
+// electron-store is an ES module. Electron's Node loads it with require()
+// and returns the module namespace, so take the default export.
+const { setupPageContextMenu } = require('./utils/pageContextMenu');
 const BadgeGenerator = require('./badge_generator');
 const path = require('path');
 const CSSInjector = require('./utils/cssInjector');
-const Store = require('electron-store');
+const Store = require('electron-store').default;
 const Url = require('url');
 
 // Constants
@@ -42,17 +44,43 @@ powerMonitor.on('shutdown', () => {
     exitApplication();
 });
 
-// Setup context menu
-contextMenu({
-    showSaveImage: true,
-    showInspectElement: true
-});
+// Right-click menu, drawn inside the page so it stays open when another window takes focus
+setupPageContextMenu();
 
-// If we're running on Windows, set our Application User Model ID to our application name.
-// This will be displayed in all system Toasts that get generated to display notifications
-// to the user.  If we don't do this, "electron.app.Electron" will be displayed instead.
+// If we're running on Windows, set our Application User Model ID.  Windows only shows toasts
+// reliably when this ID matches the one on the app's Start Menu shortcut, and the installer
+// (electron-builder NSIS) stamps that shortcut with "build.appId" from package.json.  Toasts
+// then show the shortcut's name ("Voice Desktop").  If we don't set it at all,
+// "electron.app.Electron" will be displayed instead.
+// Unpackaged runs (npm start) get their own ID: Electron stamps the running ID onto its own
+// "Electron" Start Menu shortcut, which would otherwise take over the installed app's toast
+// name and icon.
 if (isWindows()){
-    app.setAppUserModelId(constants.APPLICATION_NAME);
+    const appUserModelId = app.isPackaged ? constants.WINDOWS_APP_USER_MODEL_ID : constants.WINDOWS_APP_USER_MODEL_ID + '.dev';
+    app.setAppUserModelId(appUserModelId);
+    registerAppUserModelId(appUserModelId);
+}
+
+// Register the app ID's name and icon under HKCU\Software\Classes\AppUserModelId, as Firefox does.
+// Windows can then show this app's notifications (with its name and icon) without resolving the ID
+// through a Start Menu shortcut. Explorer's shortcut list can go stale (it did after shortcuts were
+// moved during testing), and Windows then delivers the toasts but never shows them.
+function registerAppUserModelId(appUserModelId) {
+    const fs = require('fs');
+    const { execFile } = require('child_process');
+    try {
+        // Windows can't read files inside app.asar, so keep a copy of the icon in the user data folder.
+        const iconFile = path.join(app.getPath('userData'), 'notification-icon.png');
+        fs.writeFileSync(iconFile, fs.readFileSync(icon));
+        const key = 'HKCU\\Software\\Classes\\AppUserModelId\\' + appUserModelId;
+        const add = (name, type, value) => execFile('reg.exe', ['add', key, '/v', name, '/t', type, '/d', value, '/f'], { windowsHide: true }, (err) => {
+            if (err) { console.error('Could not register ' + name + ' for ' + appUserModelId + ': ' + err.message); }
+        });
+        add('DisplayName', 'REG_SZ', constants.NOTIFICATION_DISPLAY_NAME);
+        add('IconUri', 'REG_SZ', iconFile);
+    } catch (e) {
+        console.error('Could not register the app ID: ' + e.message);
+    }
 }
 
 // Setup notification shim to focus window
@@ -98,7 +126,12 @@ function createWindow() {
             spellcheck: true,
             preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: true,
-            contextIsolation: false
+            contextIsolation: false,
+            // Keep Google Voice running at full speed while the window is minimised or hidden in
+            // the notification area.  With throttling on, Chromium slows the page's timers right
+            // down after a few minutes in the background, which can delay or drop the code that
+            // raises new-message and voicemail notifications.
+            backgroundThrottling: false
         }
     })
     //win.webContents.openDevTools();
@@ -183,6 +216,20 @@ function createWindow() {
 
     // Navigate the window to Google Voice.  When it finishes loading, modify Google's markup as needed
     // to support user customizations that we allow the user to make from within our application UI.
+    // When nobody is signed in, Google redirects voice.google.com to the Google Workspace marketing
+    // page for Voice.  Send the user straight to the personal-account sign-in page instead.
+    win.webContents.on('will-redirect', (event, url) => {
+        if (isVoiceMarketingPage(url)) {
+            event.preventDefault();
+            win.loadURL(constants.URL_GOOGLE_VOICE_SIGN_IN);
+        }
+    });
+    win.webContents.on('did-navigate', (event, url) => {
+        if (isVoiceMarketingPage(url)) {
+            win.loadURL(constants.URL_GOOGLE_VOICE_SIGN_IN);
+        }
+    });
+
     loadGoogleVoice();
     win.webContents.on('did-finish-load', () => {
         // Re-apply the theme last selected by the user.
@@ -461,6 +508,16 @@ function saveWindowSize() {
 
 function isMac()     {return (process.platform === 'darwin');}
 function isWindows() {return (process.platform === 'win32');}
+
+// True for the Google Workspace marketing page that signed-out visitors to voice.google.com land on.
+function isVoiceMarketingPage(url) {
+    try {
+        const u = new URL(url);
+        return u.hostname === 'workspace.google.com' && /^\/(intl\/[^/]+\/)?products\/voice\/?$/.test(u.pathname);
+    } catch (e) {
+        return false;
+    }
+}
 
 // ====================================================================================================================
 // Invokable IPC Handlers

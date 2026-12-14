@@ -37,7 +37,7 @@ module.exports = class Injector {
             try {
                 const file = fs.readFileSync(path.join(this.app.getAppPath(), 'src', 'themes', `${theme}.scss`), 'utf-8');
                 const data = joinImports(this.app, file);
-                const result = sass.renderSync({data});
+                const result = sass.compileString(data);
                 const styles = result.css.toString().replace(/;/g, ' !important;');
                 if (this.win) {
                     this.win.webContents.insertCSS(styles).then(key => {

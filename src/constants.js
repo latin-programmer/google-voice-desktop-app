@@ -4,6 +4,13 @@
 
 // Strings
 const APPLICATION_NAME = 'Voice Desktop';
+const APPLICATION_ID   = 'com.jerrkawz.voiceDesktop'; // Must match "build.appId" in package.json
+// Windows notification ID. Deliberately not APPLICATION_ID: the app registers this ID's name and icon
+// in the registry, so notifications don't depend on Explorer's Start Menu shortcut list, which can
+// keep an old shortcut's name and icon ("Electron") for APPLICATION_ID until the next sign-in.
+// Electron re-stamps the installed shortcut with this ID, so taskbar pinning still groups correctly.
+const WINDOWS_APP_USER_MODEL_ID  = 'com.jerrkawz.voiceDesktop.app';
+const NOTIFICATION_DISPLAY_NAME  = 'Google Voice';
 
 // Images
 const APPLICATION_ICON_LARGE                = '1024px-Google_Voice_icon_(2020).png';
@@ -13,6 +20,7 @@ const APPLICATION_ICON_SMALL_WITH_INDICATOR = 'tray-dirty-Google_Voice_icon_(202
 
 // URLs
 const URL_GOOGLE_VOICE           = 'https://voice.google.com'
+const URL_GOOGLE_VOICE_SIGN_IN   = 'https://accounts.google.com/AccountChooser?continue=https://voice.google.com/landing&service=grandcentral'
 const URL_GITHUB_README          = 'https://github.com/latin-programmer/google-voice-desktop-app/blob/master/README.md'
 const URL_GITHUB_SECURITY_POLICY = 'https://github.com/latin-programmer/google-voice-desktop-app/blob/master/SECURITY.md'
 const URL_GITHUB_VIEW_ISSUES     = 'https://github.com/latin-programmer/google-voice-desktop-app/issues';
@@ -31,6 +39,9 @@ const DEFAULT_HIDE_DIALER_SIDEBAR     = false;
 module.exports = {
     // Strings
     APPLICATION_NAME, // Application name (displayed in various places)
+    APPLICATION_ID,   // Application ID (electron-builder appId)
+    WINDOWS_APP_USER_MODEL_ID, // Windows Application User Model ID used for notifications
+    NOTIFICATION_DISPLAY_NAME, // Name Windows shows on this app's notifications
 
     // Images
     APPLICATION_ICON_LARGE,                // Main application icon (large)  --sufficient size for MacOS Doc
@@ -40,6 +51,7 @@ module.exports = {
  
     // URLs
     URL_GOOGLE_VOICE,           // Google Voice homepage
+    URL_GOOGLE_VOICE_SIGN_IN,   // Google Voice (personal account) sign-in page
     URL_GITHUB_README,          // The "README.md" file on GitHub
     URL_GITHUB_SECURITY_POLICY, // The "SECURITY.md" file on GitHub
     URL_GITHUB_VIEW_ISSUES,     // List of currently logged issues on GitHub
